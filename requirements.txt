@@ -1,0 +1,5 @@
+# Core agent + CLI + web demo: stdlib only, nothing to install.
+# Fetch.ai / ASI:One agent wrapper:
+uagents>=0.25.5
+# Optional: Luxor Agent Cloud sandbox tabulation
+# luxor-ai
