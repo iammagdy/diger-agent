@@ -18,6 +18,13 @@ import urllib.request
 
 NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1/"
 NEBIUS_DEFAULT_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507"
+ASI1_BASE_URL = "https://api.asi1.ai/v1/"
+# Cloudflare in front of the LLM endpoints blocks the default Python-urllib
+# user agent (HTTP 403, error code 1010); send a browser-like one.
+LLM_USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36 DigerAgent/0.1"
+)
 
 
 class LLMError(RuntimeError):
@@ -38,8 +45,8 @@ class LLMClient:
             self.base_url = base_url or os.environ["LLM_BASE_URL"]
         elif os.environ.get("NEBIUS_API_KEY"):
             self.base_url = NEBIUS_BASE_URL
-        elif asi1_key and os.environ.get("ASI1_BASE_URL"):
-            self.base_url = os.environ["ASI1_BASE_URL"]
+        elif asi1_key:
+            self.base_url = os.environ.get("ASI1_BASE_URL") or ASI1_BASE_URL
         else:
             self.base_url = NEBIUS_BASE_URL
         if model or os.environ.get("LLM_MODEL"):
@@ -84,6 +91,7 @@ class LLMClient:
             headers={
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
+                "User-Agent": LLM_USER_AGENT,
             },
             method="POST",
         )
