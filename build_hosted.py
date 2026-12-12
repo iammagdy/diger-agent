@@ -27,34 +27,34 @@ HANDLER = '''
 # ---------------------------------------------------------------------------
 # Agent Chat Protocol handler (ASI:One hiring interface)
 # ---------------------------------------------------------------------------
-import os as _os
-from datetime import datetime as _datetime, timezone as _timezone
-from uuid import uuid4 as _uuid4
+import os
+from datetime import datetime, timezone
+from uuid import uuid4
 
-from uagents import Agent as _Agent, Context as _Context, Protocol as _Protocol
+from uagents import Agent, Context, Protocol
 from uagents_core.contrib.protocols.chat import (
-    ChatAcknowledgement as _ChatAcknowledgement,
-    ChatMessage as _ChatMessage,
-    EndSessionContent as _EndSessionContent,
-    TextContent as _TextContent,
-    chat_protocol_spec as _chat_protocol_spec,
+    ChatAcknowledgement,
+    ChatMessage,
+    EndSessionContent,
+    TextContent,
+    chat_protocol_spec,
 )
 
-agent = _Agent()
-protocol = _Protocol(spec=_chat_protocol_spec)
+agent = Agent()
+protocol = Protocol(spec=chat_protocol_spec)
 
 
 def _text_chat(text, end_session=False):
-    content = [_TextContent(type="text", text=text)]
+    content = [TextContent(type="text", text=text)]
     if end_session:
-        content.append(_EndSessionContent(type="end-session"))
-    return _ChatMessage(timestamp=_datetime.now(_timezone.utc), msg_id=_uuid4(), content=content)
+        content.append(EndSessionContent(type="end-session"))
+    return ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(), content=content)
 
 
-@protocol.on_message(_ChatMessage)
-async def handle_message(ctx: _Context, sender: str, msg: _ChatMessage):
-    await ctx.send(sender, _ChatAcknowledgement(
-        timestamp=_datetime.now(_timezone.utc), acknowledged_msg_id=msg.msg_id))
+@protocol.on_message(ChatMessage)
+async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
+    await ctx.send(sender, ChatAcknowledgement(
+        timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
     request = (msg.text() or "").strip()
     if not request:
         await ctx.send(sender, _text_chat(
@@ -71,8 +71,8 @@ async def handle_message(ctx: _Context, sender: str, msg: _ChatMessage):
     await ctx.send(sender, _text_chat(reply, end_session=True))
 
 
-@protocol.on_message(_ChatAcknowledgement)
-async def handle_ack(ctx: _Context, sender: str, msg: _ChatAcknowledgement):
+@protocol.on_message(ChatAcknowledgement)
+async def handle_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
     pass
 
 
